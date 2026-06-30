@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BytePaw</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: url('https://i.ibb.co/bYMYhCj/lcon.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .container {
+            width: 100%;
+            max-width: 380px;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.96);
+            border-radius: 24px;
+            padding: 32px 24px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .logo img {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+        }
+        .logo h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 28px;
+            color: #111;
+            margin-top: 6px;
+        }
+        .logo h1 span { color: #888; }
+        .logo p {
+            color: #999;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+            transition: 0.3s;
+        }
+        .step-dot.active { background: #222; }
+        .step-dot.done { background: #888; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 4px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            background: #f7f7f7;
+            color: #111;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #888;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: #222;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .btn:hover { background: #111; transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .error { color: #d32f2f; font-size: 13px; margin-top: 4px; }
+        .step { display: none; }
+        .step.active { display: block; }
+        .avatar-selector {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 8px 0;
+        }
+        .avatar-option {
+            font-size: 32px;
+            padding: 8px 10px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid transparent;
+        }
+        .avatar-option:hover { transform: scale(1.05); }
+        .avatar-option.selected {
+            border-color: #222;
+            background: #e0e0e0;
+        }
+        .code-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        .code-inputs input {
+            width: 44px;
+            height: 56px;
+            text-align: center;
+            font-size: 22px;
+            border-radius: 12px;
+            border: 2px solid #ccc;
+            background: #f7f7f7;
+            color: #111;
+        }
+        .code-inputs input:focus {
+            border-color: #555;
+            background: #fff;
+        }
+        .resend {
+            text-align: center;
+            margin-top: 10px;
+        }
+        .resend button {
+            background: none;
+            border: none;
+            color: #555;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: underline;
+        }
+        .resend button:hover { color: #000; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="logo">
+            <img src="https://i.ibb.co/bYMYhCj/lcon.png" alt="BytePaw">
+            <h1>Byte<span>Paw</span></h1>
+            <p>تواصل بكل سهولة</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step-dot active" id="dot1"></div>
+            <div class="step-dot" id="dot2"></div>
+            <div class="step-dot" id="dot3"></div>
+            <div class="step-dot" id="dot4"></div>
+        </div>
+
+        <!-- Step 1: Phone -->
+        <div class="step active" id="step1">
+            <h3 style="text-align:center; margin-bottom:14px; color:#111; font-weight:400;">رقم الجوال</h3>
+            <div class="form-group">
+                <input type="tel" id="phoneInput" placeholder="05xxxxxxxx" value="0512345678">
+            </div>
+            <button class="btn" id="sendCodeBtn">إرسال كود التحقق</button>
+            <div id="phoneError" class="error"></div>
+        </div>
+
+        <!-- Step 2: Code -->
+        <div class="step" id="step2">
+            <h3 style="text-align:center; margin-bottom:14px; color:#111; font-weight:400;">كود التحقق</h3>
+            <p style="text-align:center; color:#888; font-size:13px; margin-bottom:14px;">
+                تم إرسال الكود إلى <span id="phoneDisplay" style="color:#111; font-weight:bold;">0512345678</span>
+            </p>
+            <div class="code-inputs">
+                <input type="text" maxlength="1" class="code-input" data-index="0">
+                <input type="text" maxlength="1" class="code-input" data-index="1">
+                <input type="text" maxlength="1" class="code-input" data-index="2">
+                <input type="text" maxlength="1" class="code-input" data-index="3">
+                <input type="text" maxlength="1" class="code-input" data-index="4">
+                <input type="text" maxlength="1" class="code-input" data-index="5">
+            </div>
+            <button class="btn" id="verifyCodeBtn">تحقق</button>
+            <div class="resend">
+                <button id="resendCodeBtn">إعادة إرسال الكود</button>
+            </div>
+            <div id="codeError" class="error" style="text-align:center;"></div>
+        </div>
+
+        <!-- Step 3: Profile -->
+        <div class="step" id="step3">
+            <h3 style="text-align:center; margin-bottom:14px; color:#111; font-weight:400;">أنشئ حسابك</h3>
+            <div class="form-group">
+                <input type="text" id="usernameInput" placeholder="اسم المستخدم" value="أحمد">
+            </div>
+            <div class="form-group">
+                <input type="password" id="passwordInput" placeholder="كلمة المرور" value="1234">
+            </div>
+            <div class="form-group">
+                <label>اختر صورتك</label>
+                <div class="avatar-selector" id="avatarSelector">
+                    <span class="avatar-option selected" data-avatar="👤">👤</span>
+                    <span class="avatar-option" data-avatar="😊">😊</span>
+                    <span class="avatar-option" data-avatar="😎">😎</span>
+                    <span class="avatar-option" data-avatar="🔥">🔥</span>
+                    <span class="avatar-option" data-avatar="⭐">⭐</span>
+                    <span class="avatar-option" data-avatar="🦁">🦁</span>
+                    <span class="avatar-option" data-avatar="🐱">🐱</span>
+                    <span class="avatar-option" data-avatar="🚀">🚀</span>
+                    <span class="avatar-option" data-avatar="💪">💪</span>
+                    <span class="avatar-option" data-avatar="🎮">🎮</span>
+                </div>
+            </div>
+            <button class="btn" id="createAccountBtn">إنشاء الحساب</button>
+            <div id="accountError" class="error" style="text-align:center;"></div>
+        </div>
+
+        <!-- Step 4: Done -->
+        <div class="step" id="step4">
+            <div style="text-align:center; padding:16px 0;">
+                <div style="font-size:48px; color:#222;">✓</div>
+                <h2 style="margin:12px 0; color:#111; font-weight:400;">تم إنشاء حسابك</h2>
+                <p style="color:#888;">أهلاً بك في BytePaw</p>
+                <button class="btn" id="goToChatBtn" style="margin-top:16px;">الدردشة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+<script>
+    // ===== كود JavaScript =====
+    let currentStep = 1;
+    let userPhone = '';
+    let userAvatar = '👤';
+    let verificationCode = '';
+    let socket = null;
+
+    const steps = document.querySelectorAll('.step');
+    const dots = document.querySelectorAll('.step-dot');
+    const phoneInput = document.getElementById('phoneInput');
+    const sendCodeBtn = document.getElementById('sendCodeBtn');
+    const phoneError = document.getElementById('phoneError');
+    const phoneDisplay = document.getElementById('phoneDisplay');
+    const codeInputs = document.querySelectorAll('.code-input');
+    const verifyCodeBtn = document.getElementById('verifyCodeBtn');
+    const codeError = document.getElementById('codeError');
+    const resendCodeBtn = document.getElementById('resendCodeBtn');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const avatarOptions = document.querySelectorAll('.avatar-option');
+    const createAccountBtn = document.getElementById('createAccountBtn');
+    const accountError = document.getElementById('accountError');
+    const goToChatBtn = document.getElementById('goToChatBtn');
+
+    function connectSocket() {
+        if (socket && socket.connected) return;
+        socket = io("https://byte-paw--mo7haqa.replit.app/");
+        socket.on('connect', () => console.log('Connected'));
+    }
+
+    function goToStep(step) {
+        currentStep = step;
+        steps.forEach((s, i) => s.classList.toggle('active', i + 1 === step));
+        dots.forEach((d, i) => {
+            d.classList.toggle('active', i + 1 === step);
+            d.classList.toggle('done', i + 1 < step);
+        });
+    }
+
+    function generateCode() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    sendCodeBtn.addEventListener('click', () => {
+        const phone = phoneInput.value.trim();
+        if (phone.length < 10) { phoneError.textContent = 'رقم غير صحيح'; return; }
+        phoneError.textContent = '';
+        userPhone = phone;
+        phoneDisplay.textContent = phone;
+        verificationCode = generateCode();
+        console.log('Code:', verificationCode);
+        alert('Code: ' + verificationCode);
+        goToStep(2);
+        codeInputs[0].focus();
+    });
+
+    codeInputs.forEach((input, index) => {
+        input.addEventListener('input', () => {
+            if (input.value.length === 1 && index < 5) codeInputs[index + 1].focus();
+        });
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && input.value === '' && index > 0) {
+                codeInputs[index - 1].focus();
+            }
+        });
+    });
+
+    verifyCodeBtn.addEventListener('click', () => {
+        const entered = Array.from(codeInputs).map(i => i.value).join('');
+        if (entered !== verificationCode) { codeError.textContent = 'كود غير صحيح'; return; }
+        codeError.textContent = '';
+        goToStep(3);
+    });
+
+    resendCodeBtn.addEventListener('click', () => {
+        verificationCode = generateCode();
+        console.log('New code:', verificationCode);
+        alert('New code: ' + verificationCode);
+        codeInputs.forEach(i => i.value = '');
+        codeInputs[0].focus();
+        codeError.textContent = '';
+    });
+
+    avatarOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            avatarOptions.forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            userAvatar = opt.dataset.avatar;
+        });
+    });
+
+    createAccountBtn.addEventListener('click', () => {
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+        if (!username || !password) { accountError.textContent = 'املأ جميع الحقول'; return; }
+        if (username.length < 3) { accountError.textContent = 'اسم قصير'; return; }
+        accountError.textContent = '';
+        connectSocket();
+        socket.emit('login', { username, password, avatar: userAvatar, phone: userPhone });
+        socket.on('login_success', (data) => {
+            localStorage.setItem('bytepaw_user', JSON.stringify({ username, avatar: userAvatar, phone: userPhone }));
+            goToStep(4);
+        });
+        socket.on('login_error', (msg) => { accountError.textContent = msg; });
+        setTimeout(() => {
+            if (currentStep === 3) accountError.textContent = 'جاري المحاولة...';
+        }, 3000);
+    });
+
+    goToChatBtn.addEventListener('click', () => {
+        window.location.href = 'chat.html';
+    });
+
+    phoneInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendCodeBtn.click(); });
+    passwordInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') createAccountBtn.click(); });
+</script>
+</body>
+</html>

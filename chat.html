@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BytePaw - دردشة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f5f5f5;
+            color: #222;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .top-bar {
+            background: #fff;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+        }
+        .top-bar .back {
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+            text-decoration: none;
+        }
+        .top-bar .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eee;
+        }
+        .top-bar .info { flex: 1; }
+        .top-bar .info .name { font-weight: bold; font-size: 16px; }
+        .top-bar .info .status { font-size: 12px; color: #4caf50; }
+        .top-bar .icons { display: flex; gap: 16px; color: #888; font-size: 18px; cursor: pointer; }
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+        }
+        .tabs .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            color: #888;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-size: 14px;
+        }
+        .tabs .tab.active {
+            color: #222;
+            border-bottom-color: #222;
+        }
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+            background: #fafafa;
+        }
+        .tab-content.active { display: block; }
+        #messages {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .msg {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 16px;
+            word-wrap: break-word;
+            animation: fadeIn 0.2s;
+        }
+        .msg.mine {
+            align-self: flex-end;
+            background: #222;
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .msg.other {
+            align-self: flex-start;
+            background: #fff;
+            color: #222;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .msg .sender { font-size: 12px; color: #888; font-weight: bold; }
+        .msg .time { font-size: 10px; color: #aaa; text-align: right; margin-top: 4px; }
+        .msg.private { border-right: 3px solid #222; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .input-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            flex-shrink: 0;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 24px;
+            border: 1px solid #ddd;
+            background: #f7f7f7;
+            color: #222;
+            font-size: 15px;
+            outline: none;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .input-area input:focus { border-color: #888; background: #fff; }
+        .input-area .send {
+            background: #222;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .user-item, .status-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 20px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .user-item:hover { background: #f0f0f0; }
+        .user-item .avatar, .status-item .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eee;
+        }
+        .user-item .info, .status-item .info { flex: 1; }
+        .user-item .info .name { font-weight: bold; }
+        .user-item .info .status { font-size: 12px; color: #4caf50; }
+        .user-item .info .status.offline { color: #aaa; }
+        .status-item .avatar { border: 2px solid #222; }
+        .status-item .info .time { font-size: 12px; color: #888; }
+        .add-status {
+            padding: 12px 20px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 8px;
+        }
+        .add-status input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 24px;
+            border: 1px solid #ddd;
+            background: #f7f7f7;
+            color: #222;
+            outline: none;
+        }
+        .add-status button {
+            padding: 10px 20px;
+            border-radius: 24px;
+            border: none;
+            background: #222;
+            color: #fff;
+            cursor: pointer;
+        }
+        .settings-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+        }
+        .settings-profile .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eee;
+        }
+        .settings-profile .info .name { font-size: 18px; font-weight: bold; }
+        .settings-profile .info .status { font-size: 14px; color: #888; }
+        .settings-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+        }
+        .settings-item:hover { background: #f7f7f7; }
+        .settings-item .icon { font-size: 18px; color: #555; }
+        .settings-item .text { flex: 1; }
+        .settings-item .arrow { color: #ccc; }
+        .bottom-tabs {
+            display: flex;
+            background: #fff;
+            border-top: 1px solid #eee;
+            flex-shrink: 0;
+        }
+        .bottom-tabs .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            color: #888;
+            font-size: 20px;
+            cursor: pointer;
+            border-top: 2px solid transparent;
+        }
+        .bottom-tabs .tab.active {
+            color: #222;
+            border-top-color: #222;
+        }
+        .hidden { display: none !important; }
+        #userList { padding: 4px 0; }
+        #chatArea { flex: 1; display: flex; flex-direction: column; background: #fafafa; }
+        #chatArea .chat-header {
+            padding: 10px 16px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        #chatArea .chat-header .back { cursor: pointer; font-size: 20px; color: #888; }
+        #chatArea .chat-header .name { font-weight: bold; }
+        #chatArea #messages { flex: 1; }
+        #chatArea .input-area { background: #fff; }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+    <span class="back" onclick="window.location.href='index.html'">‹</span>
+    <div class="avatar" id="myAvatar">👤</div>
+    <div class="info">
+        <div class="name" id="myUsername">@اسمي</div>
+        <div class="status" id="myStatus">متصل</div>
+    </div>
+    <div class="icons" onclick="logout()">⏻</div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+    <div class="tab active" data-tab="chats">المحادثات</div>
+    <div class="tab" data-tab="status">الحالات</div>
+    <div class="tab" data-tab="settings">الإعدادات</div>
+</div>
+
+<!-- Tab Content -->
+<div class="tab-content active" id="tab-chats">
+    <div id="userList"></div>
+    <div id="chatArea" class="hidden">
+        <div class="chat-header">
+            <span class="back" id="closeChat">‹</span>
+            <span class="name" id="chatPartnerName">اسم المستخدم</span>
+        </div>
+        <div id="messages"></div>
+        <div class="input-area">
+            <input id="msgInput" placeholder="اكتب رسالة...">
+            <button class="send" id="sendBtn">➤</button>
+        </div>
+    </div>
+</div>
+
+<div class="tab-content" id="tab-status">
+    <div class="add-status">
+        <input id="statusInput" placeholder="اكتب حالتك...">
+        <button id="addStatusBtn">إضافة</button>
+    </div>
+    <div id="statusList"></div>
+</div>
+
+<div class="tab-content" id="tab-settings">
+    <div class="settings-profile">
+        <div class="avatar" id="settingsAvatar">👤</div>
+        <div class="info">
+            <div class="name" id="settingsName">اسمي</div>
+            <div class="status" id="settingsStatus">متصل</div>
+        </div>
+    </div>
+    <div class="settings-item"><span class="icon">✎</span><span class="text">تعديل الملف</span><span class="arrow">›</span></div>
+    <div class="settings-item"><span class="icon">🔒</span><span class="text">الخصوصية</span><span class="arrow">›</span></div>
+    <div class="settings-item" id="logoutBtn"><span class="icon">⏻</span><span class="text" style="color:#d32f2f;">تسجيل الخروج</span><span class="arrow">›</span></div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+<script>
+    // ===== JavaScript =====
+    let currentUser = '';
+    let currentChat = 'group';
+    let socket = null;
+    const messagesData = {};
+    const usersData = {};
+    let statusesData = {};
+    let onlineUsers = [];
+
+    const userList = document.getElementById('userList');
+    const messagesDiv = document.getElementById('messages');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const chatArea = document.getElementById('chatArea');
+    const closeChat = document.getElementById('closeChat');
+    const chatPartnerName = document.getElementById('chatPartnerName');
+    const myUsername = document.getElementById('myUsername');
+    const myAvatar = document.getElementById('myAvatar');
+    const settingsName = document.getElementById('settingsName');
+    const settingsAvatar = document.getElementById('settingsAvatar');
+    const statusList = document.getElementById('statusList');
+    const statusInput = document.getElementById('statusInput');
+    const addStatusBtn = document.getElementById('addStatusBtn');
+
+    function connectSocket() {
+        if (socket && socket.connected) return;
+        socket = io("https://byte-paw--mo7haqa.replit.app/");
+        socket.on('connect', () => {
+            console.log('Connected');
+            const userData = JSON.parse(localStorage.getItem('bytepaw_user') || '{}');
+            if (userData.username) {
+                socket.emit('login', { username: userData.username, password: '1234', avatar: userData.avatar || '👤', phone: userData.phone || '' });
+            }
+        });
+        socket.on('login_success', (data) => {
+            currentUser = data.username;
+            usersData[data.username] = { avatar: data.users[data.username]?.avatar || '👤' };
+            onlineUsers = data.online || [];
+            statusesData = data.statuses || {};
+            myUsername.textContent = '@' + data.username;
+            settingsName.textContent = data.username;
+            renderUsers();
+            renderStatuses();
+        });
+        socket.on('login_error', (msg) => { alert(msg); });
+        socket.on('user_joined', (u) => { if (!onlineUsers.includes(u)) onlineUsers.push(u); renderUsers(); });
+        socket.on('user_left', (u) => { onlineUsers = onlineUsers.filter(x => x !== u); renderUsers(); });
+        socket.on('update_online', (online) => { onlineUsers = online; renderUsers(); });
+        socket.on('user_updated', (data) => {
+            if (usersData[data.username]) usersData[data.username].avatar = data.avatar;
+            if (data.username === currentUser) { myAvatar.textContent = data.avatar; settingsAvatar.textContent = data.avatar; }
+            renderUsers();
+        });
+        socket.on('receive_message', (data) => {
+            if (!messagesData['group']) messagesData['group'] = [];
+            messagesData['group'].push(data);
+            if (currentChat === 'group') renderMessages('group');
+        });
+        socket.on('private_message', (data) => {
+            const chatId = [data.from, currentUser].sort().join('-');
+            if (!messagesData[chatId]) messagesData[chatId] = [];
+            messagesData[chatId].push({ sender: data.from, text: data.text, time: data.time || '', private: true });
+            if (currentChat === chatId) renderMessages(chatId);
+        });
+        socket.on('private_message_sent', (data) => {
+            const chatId = [currentUser, data.to].sort().join('-');
+            if (!messagesData[chatId]) messagesData[chatId] = [];
+            messagesData[chatId].push({ sender: currentUser, text: data.text, time: data.time || '', private: true });
+            if (currentChat === chatId) renderMessages(chatId);
+        });
+        socket.on('new_status', (data) => { statusesData[data.username] = data; renderStatuses(); });
+        socket.on('statuses_list', (data) => { statusesData = data; renderStatuses(); });
+    }
+
+    function renderUsers() {
+        if (!currentUser) return;
+        const allUsers = Object.keys(usersData).filter(u => u !== currentUser);
+        if (allUsers.length === 0) { userList.innerHTML = '<div class="empty-state">لا يوجد مستخدمين</div>'; return; }
+        userList.innerHTML = allUsers.map(u => `
+            <div class="user-item" onclick="openChat('${u}')">
+                <div class="avatar">${usersData[u]?.avatar || '👤'}</div>
+                <div class="info">
+                    <div class="name">${u}</div>
+                    <div class="status ${onlineUsers.includes(u) ? '' : 'offline'}">${onlineUsers.includes(u) ? 'متصل' : 'غير متصل'}</div>
+                </div>
+                <span style="color:#ccc;">›</span>
+            </div>
+        `).join('');
+    }
+
+    function renderStatuses() {
+        const keys = Object.keys(statusesData).filter(u => u !== currentUser);
+        if (keys.length === 0) { statusList.innerHTML = '<div class="empty-state">لا توجد حالات</div>'; return; }
+        statusList.innerHTML = keys.map(u => `
+            <div class="status-item">
+                <div class="avatar">${usersData[u]?.avatar || '👤'}</div>
+                <div class="info">
+                    <div class="name">${u}</div>
+                    <div class="time">${statusesData[u]?.text || ''} · ${statusesData[u]?.time || ''}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderMessages(chatId) {
+        if (!messagesData[chatId]) messagesData[chatId] = [];
+        messagesDiv.innerHTML = messagesData[chatId].map(msg => {
+            const isMine = msg.sender === currentUser;
+            return `
+                <div class="msg ${isMine ? 'mine' : 'other'} ${msg.private ? 'private' : ''}">
+                    ${!isMine ? `<div class="sender">${msg.sender}</div>` : ''}
+                    ${msg.text}
+                    <div class="time">${msg.time || ''}</div>
+                </div>
+            `;
+        }).join('');
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    window.openChat = function(username) {
+        const chatId = [currentUser, username].sort().join('-');
+        currentChat = chatId;
+        chatArea.classList.remove('hidden');
+        chatPartnerName.textContent = username;
+        if (!messagesData[chatId]) messagesData[chatId] = [];
+        renderMessages(chatId);
+        socket.emit('get_statuses');
+    };
+
+    closeChat.addEventListener('click', () => {
+        chatArea.classList.add('hidden');
+        currentChat = 'group';
+        renderMessages('group');
+    });
+
+    function sendMessage() {
+        if (!socket || msgInput.value.trim() === '') return;
+        const text = msgInput.value.trim();
+        if (currentChat === 'group') {
+            socket.emit('send_message', { group_id
